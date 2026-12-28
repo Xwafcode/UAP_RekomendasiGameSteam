@@ -1,0 +1,100 @@
+{
+  "input_csv": "C:\\Users\\LENOVO\\OneDrive\\DATA SCIENCE\\UAP ML\\data\\raw\\steam_english_200k.csv",
+  "random_state": 42,
+  "min_words": 5,
+  "cleaning_steps": [
+    {
+      "langkah": "Data awal dari Tahap 1",
+      "dihapus": 0,
+      "sisa_total": 200000,
+      "kelas_1_true": 100000,
+      "kelas_0_false": 100000
+    },
+    {
+      "langkah": "Hapus kosong / null",
+      "dihapus": 0,
+      "sisa_total": 200000,
+      "kelas_1_true": 100000,
+      "kelas_0_false": 100000
+    },
+    {
+      "langkah": "Hapus tautan / spam lanjutan",
+      "dihapus": 0,
+      "sisa_total": 200000,
+      "kelas_1_true": 100000,
+      "kelas_0_false": 100000
+    },
+    {
+      "langkah": "Hapus kurang dari 5 kata setelah pembersihan",
+      "dihapus": 900,
+      "sisa_total": 199100,
+      "kelas_1_true": 99489,
+      "kelas_0_false": 99611
+    },
+    {
+      "langkah": "Hapus ASCII art / simbol berlebih / repetisi karakter",
+      "dihapus": 765,
+      "sisa_total": 198335,
+      "kelas_1_true": 99115,
+      "kelas_0_false": 99220
+    },
+    {
+      "langkah": "Hapus duplikat teks setelah pembersihan",
+      "dihapus": 620,
+      "sisa_total": 197715,
+      "kelas_1_true": 98634,
+      "kelas_0_false": 99081
+    },
+    {
+      "langkah": "Penyeimbangan kelas (undersampling minoritas)",
+      "dihapus": 447,
+      "sisa_total": 197268,
+      "kelas_1_true": 98634,
+      "kelas_0_false": 98634
+    }
+  ],
+  "final_balanced_total": 197268,
+  "final_per_class": 98634,
+  "unique_games": 76,
+  "word_count_stats": {
+    "mean": 71.7,
+    "median": 28.0,
+    "p90": 173.0,
+    "p95": 280.0,
+    "max": 2666
+  },
+  "splits": [
+    {
+      "split": "train",
+      "total": 157814,
+      "kelas_1_true": 78907,
+      "kelas_0_false": 78907,
+      "rata2_kata": 71.55,
+      "median_kata": 28.0,
+      "game_unik": 76
+    },
+    {
+      "split": "val",
+      "total": 19727,
+      "kelas_1_true": 9864,
+      "kelas_0_false": 9863,
+      "rata2_kata": 72.08,
+      "median_kata": 28.0,
+      "game_unik": 76
+    },
+    {
+      "split": "test",
+      "total": 19727,
+      "kelas_1_true": 9863,
+      "kelas_0_false": 9864,
+      "rata2_kata": 72.48,
+      "median_kata": 28.0,
+      "game_unik": 75
+    }
+  ],
+  "leakage_check": {
+    "train_val_overlap": 0,
+    "train_test_overlap": 0,
+    "val_test_overlap": 0
+  }
+}

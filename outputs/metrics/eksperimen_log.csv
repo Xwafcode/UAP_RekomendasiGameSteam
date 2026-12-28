@@ -1,0 +1,5 @@
+model,eksperimen,catatan_perubahan,max_len,lr,batch_size,epochs_trained,val_accuracy,val_f1,test_accuracy,test_precision,test_recall,test_f1,durasi_detik
+LSTM,LSTM_Baseline,"LSTM 1 arah, pooling last, tanpa scheduler dan tanpa weight decay",160,0.001,128,4,0.8854,0.8858,0.8818,0.8861,0.8763,0.8812,84.6
+LSTM,BiLSTM_Tuned,"BiLSTM 2 lapis, pooling mean+max, max_len 200, dropout 0.35, weight_decay 1e-4, ReduceLROnPlateau, clip_grad 1.0",200,0.001,128,6,0.8968,0.8981,0.8919,0.886,0.8995,0.8927,254.76
+DistilBERT,DistilBERT_Baseline,"80.000 sampel seimbang, max_len 128, lr 2e-5, tanpa weight decay, linear schedule, 1 epoch",128,2e-05,32,1,0.8918,0.8912,0.8909,0.8943,0.8865,0.8904,422.57
+DistilBERT,DistilBERT_Tuned,"157.814 sampel penuh, max_len 160, lr 3e-5, weight_decay 0.01, warmup 8%, cosine schedule, clip_grad 1.0, 1 epoch",160,3e-05,32,1,0.9098,0.9102,0.9068,0.9042,0.9101,0.9071,912.63

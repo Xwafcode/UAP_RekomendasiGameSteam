@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,f1_score,tn,fp,fn,tp
+DistilBERT_Tuned,0.9068,0.9042,0.9101,0.9071,8913,951,887,8976

@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,f1_score,tn,fp,fn,tp
+BiLSTM_Tuned,0.8919,0.886,0.8995,0.8927,8723,1141,991,8872

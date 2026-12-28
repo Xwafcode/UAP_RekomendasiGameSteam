@@ -1,0 +1,8 @@
+langkah,dihapus,sisa_total,kelas_1_true,kelas_0_false
+Data awal dari Tahap 1,0,200000,100000,100000
+Hapus kosong / null,0,200000,100000,100000
+Hapus tautan / spam lanjutan,0,200000,100000,100000
+Hapus kurang dari 5 kata setelah pembersihan,900,199100,99489,99611
+Hapus ASCII art / simbol berlebih / repetisi karakter,765,198335,99115,99220
+Hapus duplikat teks setelah pembersihan,620,197715,98634,99081
+Penyeimbangan kelas (undersampling minoritas),447,197268,98634,98634

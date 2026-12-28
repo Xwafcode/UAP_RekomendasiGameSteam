@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steam Review AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="steam-topbar">
+    <div class="steam-topbar-inner">
+      <div class="steam-brand">
+        <svg class="steam-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="17" fill="#23374c" stroke="#66c0f4" stroke-width="1.5" />
+          <circle cx="23.5" cy="12.5" r="5" fill="none" stroke="#c7d5e0" stroke-width="2.4" />
+          <circle cx="23.5" cy="12.5" r="2.2" fill="#c7d5e0" />
+          <line x1="12.5" y1="22" x2="20" y2="15.8" stroke="#c7d5e0" stroke-width="3.2" stroke-linecap="round" />
+          <circle cx="12.5" cy="22" r="3.4" fill="#171d25" stroke="#c7d5e0" stroke-width="2.2" />
+          <line x1="3" y1="18.2" x2="10.2" y2="21.1" stroke="#66c0f4" stroke-width="3.2" stroke-linecap="round" />
+        </svg>
+        <div class="steam-brand-text">
+          <span class="brand-name">STEAM REVIEW AI</span>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Menu aplikasi">
+        <button type="button" class="tab-btn active" id="tabPredict" role="tab" aria-selected="true" aria-controls="viewPredict">
+          PREDIKSI ULASAN
+        </button>
+        <button type="button" class="tab-btn" id="tabRecommend" role="tab" aria-selected="false" aria-controls="viewRecommend">
+          REKOMENDASI GAME
+        </button>
+        <button type="button" class="tab-btn" id="tabGame" role="tab" aria-selected="false" aria-controls="viewGame">
+          MINI GAME
+        </button>
+        <button type="button" class="tab-btn" id="tabStats" role="tab" aria-selected="false" aria-controls="viewStats">
+          STATISTIK GAME
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="viewPredict" role="tabpanel" aria-labelledby="tabPredict">
+      <div class="steam-section-head">
+        <div>
+          <h1>Analisis Sentimen Ulasan Steam</h1>
+        </div>
+      </div>
+
+      <section class="panel input-panel">
+        <form id="predictForm" novalidate>
+          <div class="field-head">
+            <label for="reviewInput">Tulis atau Tempel Ulasan Game (Bahasa Inggris)</label>
+            <span class="char-count" id="charCount">0 / 5000 karakter</span>
+          </div>
+          <textarea
+            id="reviewInput"
+            name="review"
+            rows="5"
+            maxlength="5000"
+            placeholder="Contoh: This game has an amazing story, responsive combat, and hours of engaging exploration. Totally worth the price."
+            required
+          ></textarea>
+
+          <div class="controls-bar">
+            <div class="lime-selector">
+              <label for="limeModelSelect">Sumber Sorotan LIME</label>
+              <select id="limeModelSelect" name="lime_model">
+                <option value="lstm">BiLSTM_Tuned (Cepat)</option>
+                <option value="distilbert">DistilBERT</option>
+              </select>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-steam-blue">
+              Analisis Ulasan
+            </button>
+          </div>
+
+          <p class="error-banner" id="errorBanner" hidden></p>
+        </form>
+      </section>
+
+      <section class="results-section" id="resultsSection" hidden>
+        <div class="steam-section-head compact">
+          <h2 class="section-title">Perbandingan Prediksi Berdampingan</h2>
+        </div>
+
+        <div class="comparison-grid">
+          <article class="model-card" id="lstmCard">
+            <div class="card-top">
+              <span class="model-tag">Model Pembanding</span>
+              <h3 id="lstmTitle">BiLSTM_Tuned</h3>
+            </div>
+            <div id="lstmBody" class="card-body"></div>
+          </article>
+
+          <article class="model-card" id="distilbertCard">
+            <div class="card-top">
+              <span class="model-tag">Model Transformer</span>
+              <h3 id="distilbertTitle">DistilBERT</h3>
+            </div>
+            <div id="distilbertBody" class="card-body"></div>
+          </article>
+        </div>
+
+        <article class="panel lime-panel">
+          <div class="lime-head">
+            <div>
+              <h2 class="section-title">Sorotan Kata Berbasis LIME</h2>
+              <p class="lime-meta" id="limeMeta"></p>
+            </div>
+            <div class="legend">
+              <span class="legend-item">
+                <span class="swatch swatch-pos"></span> Mendorong Direkomendasikan
+              </span>
+              <span class="legend-item">
+                <span class="swatch swatch-neg"></span> Mendorong Tidak Direkomendasikan
+              </span>
+            </div>
+          </div>
+
+          <div class="highlighted-review" id="highlightedReview"></div>
+
+          <div class="weights-block">
+            <h3>Bobot Kontribusi Kata Teratas</h3>
+            <div class="weights-list" id="weightsList"></div>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <section id="viewRecommend" role="tabpanel" aria-labelledby="tabRecommend" hidden>
+      <div class="steam-section-head">
+        <div>
+          <h1>Rekomendasi Game Berdasarkan Ulasan</h1>
+          <p class="subtitle">
+            Ketik ciri gameplay atau suasana game dalam bahasa Inggris untuk mencari game Steam
+            dengan ulasan positif paling sesuai.
+          </p>
+        </div>
+        <button type="button" id="showAllGamesBtn" class="btn-steam-ghost">
+          Tampilkan Katalog
+        </button>
+      </div>
+
+      <section class="panel search-panel">
+        <form id="recommendForm" novalidate>
+          <div class="search-bar-row">
+            <div class="steam-searchbox">
+              <input
+                type="text"
+                id="recommendInput"
+                name="query"
+                maxlength="1000"
+                placeholder="Search reviews or game features"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" id="recommendBtn" class="steam-search-btn" aria-label="Cari game">
+                <svg class="steam-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2.6" />
+                  <line x1="15.2" y1="15.2" x2="20.5" y2="20.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <select id="topKSelect" name="top_k" aria-label="Jumlah rekomendasi">
+              <option value="4">4 Game</option>
+              <option value="8" selected>8 Game</option>
+              <option value="12">12 Game</option>
+            </select>
+          </div>
+
+          <div class="example-row">
+            <span class="example-label">Pencarian populer:</span>
+            <button type="button" class="chip-btn" data-query="open world rpg with great story and exploration">Open world RPG</button>
+            <button type="button" class="chip-btn" data-query="fun multiplayer co-op shooting game with friends">Co-op shooter</button>
+            <button type="button" class="chip-btn" data-query="hard boss fights dark fantasy action combat">Dark fantasy</button>
+            <button type="button" class="chip-btn" data-query="relaxing farming building simulation game">Simulation</button>
+          </div>
+
+          <p class="error-banner" id="recommendError" hidden></p>
+        </form>
+      </section>
+
+      <section class="results-section" id="recommendResults">
+        <div class="steam-section-head compact">
+          <h2 class="section-title" id="recommendHeading">Katalog Game Teratas di Dataset</h2>
+          <span class="lime-meta" id="recommendMeta">Memuat katalog game...</span>
+        </div>
+        <div class="steam-grid" id="recommendList"></div>
+      </section>
+    </section>
+
+    <section id="viewGame" role="tabpanel" aria-labelledby="tabGame" hidden>
+      <div class="steam-section-head">
+        <div>
+          <h1>Semantris Blocks: Edisi Ulasan Steam</h1>
+          <p class="subtitle">
+            Ketik kata asosiasi bahasa Inggris yang berhubungan dengan kata di balok. Balok paling
+            mirip beserta balok berwarna sama yang menempel akan hancur. Jangan sampai tumpukan
+            menyentuh garis bahaya di atas.
+          </p>
+        </div>
+        <button type="button" id="blocksRestartBtn" class="btn-steam-ghost">
+          Mulai Ulang
+        </button>
+      </div>
+
+      <div class="game-hud">
+        <div class="hud-stat">
+          <span class="hud-label">SKOR</span>
+          <strong class="hud-value" id="blocksScore">0</strong>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">REKOR</span>
+          <strong class="hud-value" id="blocksBest">0</strong>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">HANCUR</span>
+          <strong class="hud-value" id="blocksCleared">0</strong>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">LANGKAH</span>
+          <strong class="hud-value" id="blocksTurns">0</strong>
+        </div>
+      </div>
+
+      <div class="arcade-shell">
+        <div class="arcade-hazard" aria-hidden="true"></div>
+        <div class="arcade-board-wrap">
+          <div class="arcade-board" id="blocksBoard" aria-label="Papan permainan Semantris Blocks"></div>
+          <div class="arcade-gameover" id="blocksGameOver" hidden>
+            <div class="arcade-gameover-box">
+              <h2>GAME OVER</h2>
+              <p id="blocksGameOverSummary"></p>
+              <button type="button" id="blocksPlayAgainBtn" class="btn-steam-green">
+                Main Lagi
+              </button>
+            </div>
+          </div>
+        </div>
+        <form class="arcade-input-bar" id="blocksForm" novalidate>
+          <div class="arcade-input-label" id="blocksStatusText">
+            Ketik kata asosiasi lalu tekan Enter (model LSA dari 80.000 ulasan Steam)
+          </div>
+          <div class="arcade-input-line">
+            <input
+              type="text"
+              id="blocksInput"
+              maxlength="40"
+              placeholder="Contoh: scary, sword, broken, fast, team"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit" id="blocksSubmitBtn" class="arcade-send-btn">
+              KIRIM
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel arcade-ranks" id="blocksRanksPanel" hidden>
+        <div class="arcade-ranks-head">
+          <span>Peringkat Kemiripan Kata dari Model LSA</span>
+          <span id="blocksRanksClue"></span>
+        </div>
+        <div class="weights-list" id="blocksRanksList"></div>
+      </div>
+    </section>
+
+    <section id="viewStats" role="tabpanel" aria-labelledby="tabStats" hidden>
+      <div class="steam-section-head">
+        <div>
+          <h1>Statistik Sentimen dan Filter Ulasan per Game</h1>
+          <p class="subtitle">
+            Pilih salah satu game dari dataset bersih untuk melihat perbandingan ulasan
+            direkomendasikan dan tidak direkomendasikan, rata-rata panjang ulasan, kata kunci
+            dominan, serta contoh ulasan positif dan negatifnya.
+          </p>
+        </div>
+      </div>
+
+      <section class="panel search-panel">
+        <div class="stats-picker-row">
+          <div class="stats-field">
+            <label for="statsGameSearch">Cari Nama Game</label>
+            <input type="text" id="statsGameSearch" placeholder="Ketik nama game untuk menyaring daftar..." autocomplete="off" />
+          </div>
+          <div class="stats-field">
+            <label for="statsGameSelect">Pilih Game</label>
+            <select id="statsGameSelect"></select>
+          </div>
+        </div>
+        <p class="error-banner" id="statsError" hidden></p>
+      </section>
+
+      <div id="statsContent" hidden>
+        <article class="panel stats-hero" id="statsHero"></article>
+
+        <div class="game-hud stats-kpi-grid">
+          <div class="hud-stat">
+            <span class="hud-label">TOTAL ULASAN</span>
+            <strong class="hud-value" id="statTotalReviews">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">DIREKOMENDASIKAN</span>
+            <strong class="hud-value stat-pos-num" id="statPosCount">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">TIDAK DIREKOMENDASIKAN</span>
+            <strong class="hud-value stat-neg-num" id="statNegCount">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">RATA-RATA KATA</span>
+            <strong class="hud-value" id="statAvgWords">0</strong>
+          </div>
+        </div>
+
+        <div class="comparison-grid stats-charts-grid">
+          <article class="panel stats-card">
+            <h2 class="section-title">Perbandingan Jumlah Ulasan</h2>
+            <div class="ratio-bar" aria-label="Perbandingan sentimen">
+              <div class="ratio-fill-pos" id="ratioFillPos"></div>
+              <div class="ratio-fill-neg" id="ratioFillNeg"></div>
+            </div>
+            <div class="ratio-legend">
+              <span class="stat-pos-text" id="ratioLabelPos">0% Direkomendasikan</span>
+              <span class="stat-neg-text" id="ratioLabelNeg">0% Tidak Direkomendasikan</span>
+            </div>
+          </article>
+
+          <article class="panel stats-card">
+            <h2 class="section-title">Rata-rata Panjang Ulasan (Kata)</h2>
+            <div class="prob-group stats-len-group">
+              <div class="prob-row">
+                <div class="prob-label">
+                  <span>Ulasan Direkomendasikan</span>
+                  <strong id="lenPosText">0 kata</strong>
+                </div>
+                <div class="prob-track">
+                  <div class="prob-fill prob-fill-pos" id="lenPosBar"></div>
+                </div>
+              </div>
+              <div class="prob-row">
+                <div class="prob-label">
+                  <span>Ulasan Tidak Direkomendasikan</span>
+                  <strong id="lenNegText">0 kata</strong>
+                </div>
+                <div class="prob-track">
+                  <div class="prob-fill prob-fill-neg" id="lenNegBar"></div>
+                </div>
+              </div>
+            </div>
+            <p class="lime-meta" id="statMedianNote"></p>
+          </article>
+        </div>
+
+        <div class="comparison-grid stats-kw-grid">
+          <article class="panel stats-card">
+            <h2 class="section-title">Kata Kunci Dominan Positif</h2>
+            <div class="kw-chip-list" id="posKeywords"></div>
+          </article>
+          <article class="panel stats-card">
+            <h2 class="section-title">Kata Kunci Dominan Negatif</h2>
+            <div class="kw-chip-list" id="negKeywords"></div>
+          </article>
+        </div>
+
+        <section class="panel stats-reviews-panel">
+          <div class="stats-filter-head">
+            <div>
+              <h2 class="section-title">Contoh Ulasan Pengguna</h2>
+              <span class="lime-meta" id="statsReviewsMeta"></span>
+            </div>
+            <div class="stats-filter-controls">
+              <div class="filter-btn-group" role="group" aria-label="Filter sentimen ulasan">
+                <button type="button" class="filter-btn active" data-sentiment="all">Semua</button>
+                <button type="button" class="filter-btn" data-sentiment="pos">Direkomendasikan</button>
+                <button type="button" class="filter-btn" data-sentiment="neg">Tidak</button>
+              </div>
+              <input type="text" id="statsReviewQuery" placeholder="Saring kata di ulasan..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="stats-reviews-list" id="statsReviewsList"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/blocks_game.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/game_stats.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
