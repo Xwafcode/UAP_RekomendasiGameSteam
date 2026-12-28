@@ -200,7 +200,7 @@ Grafik evaluasi yang tersimpan di folder `outputs/figures/`:
    - Bobot model `distilbert_best` **berhasil diunggah** ke https://huggingface.co/theworldisugly/steam-review-distilbert.
    - Saat pembuatan Space Docker diuji melalui API Hugging Face Hub, server mengembalikan status **`402 Payment Required`** dengan pesan bahwa hosting Gradio dan Docker Spaces pada `cpu-basic` saat ini memerlukan langganan **Hugging Face PRO**, sementara akun gratis hanya menyediakan *Static Spaces* (tanpa backend Python/Flask).
 4. **Alternatif yang dapat digunakan**:
-   - **Google Colab + Cloudflare Tunnel / ngrok (gratis)**: menjalankan server Flask langsung di notebook Colab (RAM ~12 GB) untuk mendapatkan tautan HTTPS publik sementara saat presentasi atau penilaian.
+   - **Google Colab + Cloudflare Tunnel (gratis, sudah disiapkan)**: buka notebook `colab_deploy.ipynb` di Google Colab (bisa memakai GPU T4 atau CPU dengan RAM sekitar 12 GB), unggah `models/lstm_best.pt` saat diminta, lalu jalankan sel server untuk memperoleh tautan publik `https://...trycloudflare.com` tanpa perlu akun Cloudflare atau ngrok.
    - **VPS / Cloud berbayar terjangkau (RAM minimal 2 GB)**: seperti Railway, Fly.io, atau Hugging Face PRO menggunakan berkas `Dockerfile` yang sudah tersedia.
    - **Mode ringan untuk hosting 512 MB**: hanya memuat model `BiLSTM_Tuned` (bobot ~17,2 MB) pada server Flask tanpa memuat DistilBERT secara lokal, atau memindahkan inferensi DistilBERT ke layanan API eksternal.
 
