@@ -101,7 +101,7 @@ Jika ingin mereproduksi proses dari awal dengan arsip `Steam_Reviews_Dataset_202
 Bobot besar model (`models/lstm_best.pt` sekitar 17,2 MB dan `models/distilbert_best` sekitar 256,1 MB) tidak dikomit ke GitHub dan sudah diabaikan di `.gitignore`. Untuk memuat DistilBERT langsung dari Hugging Face Hub, atur variabel lingkungan sebelum menyalakan server:
 
 ```powershell
-$env:DISTILBERT_MODEL_ID="username-kamu/steam-review-distilbert"
+$env:DISTILBERT_MODEL_ID="theworldisugly/steam-review-distilbert"
 ```
 
 Jika folder `models/distilbert_best` sudah ada secara lokal, aplikasi akan langsung membacanya secara otomatis tanpa perlu mengatur variabel lingkungan tersebut.
@@ -187,24 +187,26 @@ Grafik evaluasi yang tersimpan di folder `outputs/figures/`:
 ## Tautan Demo Langsung
 
 - **Repositori GitHub**: https://github.com/Xwafcode/UAP_RekomendasiGameSteam
-- **Status demo publik**: belum di-deploy ke server publik (saat ini berjalan lokal di `http://127.0.0.1:5000`). Tautan live demo dapat ditambahkan di sini setelah Space Hugging Face selesai dibangun.
+- **Model DistilBERT (Hugging Face Hub)**: https://huggingface.co/theworldisugly/steam-review-distilbert
+- **Status demo publik**: belum aktif di hosting gratis permanen (saat ini berjalan lokal di `http://127.0.0.1:5000`).
 
-### Analisis Kebutuhan RAM dan Pilihan Hosting Gratis
-Pengukuran memori langsung saat seluruh model (`BiLSTM_Tuned`, `DistilBERT_Tuned`, indeks rekomendasi, model LSA Semantris Blocks, dan statistik game) dimuat oleh aplikasi Flask menunjukkan:
-- RSS awal proses Python: **18,1 MB**
-- RSS setelah seluruh model dimuat (kondisi idle): **603,0 MB**
-- Pemakaian akan meningkat lagi ketika `POST /api/predict` memproses perturbasi LIME.
+### Hasil Uji Deployment Gratis dan Analisis Kebutuhan RAM
+1. **Pengukuran memori lokal (Flask + seluruh model dimuat)**:
+   - RSS awal proses Python: **18,1 MB**
+   - RSS kondisi idle setelah memuat `BiLSTM_Tuned`, `DistilBERT_Tuned`, indeks rekomendasi, model LSA Semantris Blocks, dan statistik game: **603,0 MB** (akan meningkat saat memproses perturbasi LIME).
+2. **Hasil uji Render Free Tier (512 MB RAM)**:
+   - **Tidak mencukupi** karena kebutuhan RAM idle saja sudah 603,0 MB sehingga berisiko tinggi mengalami *out-of-memory* (OOM) saat startup.
+3. **Hasil uji Hugging Face Spaces (Docker, `cpu-basic`)**:
+   - Bobot model `distilbert_best` **berhasil diunggah** ke https://huggingface.co/theworldisugly/steam-review-distilbert.
+   - Saat pembuatan Space Docker diuji melalui API Hugging Face Hub, server mengembalikan status **`402 Payment Required`** dengan pesan bahwa hosting Gradio dan Docker Spaces pada `cpu-basic` saat ini memerlukan langganan **Hugging Face PRO**, sementara akun gratis hanya menyediakan *Static Spaces* (tanpa backend Python/Flask).
+4. **Alternatif yang dapat digunakan**:
+   - **Google Colab + Cloudflare Tunnel / ngrok (gratis)**: menjalankan server Flask langsung di notebook Colab (RAM ~12 GB) untuk mendapatkan tautan HTTPS publik sementara saat presentasi atau penilaian.
+   - **VPS / Cloud berbayar terjangkau (RAM minimal 2 GB)**: seperti Railway, Fly.io, atau Hugging Face PRO menggunakan berkas `Dockerfile` yang sudah tersedia.
+   - **Mode ringan untuk hosting 512 MB**: hanya memuat model `BiLSTM_Tuned` (bobot ~17,2 MB) pada server Flask tanpa memuat DistilBERT secara lokal, atau memindahkan inferensi DistilBERT ke layanan API eksternal.
 
-Berdasarkan hasil pengukuran tersebut:
-1. **Render Free Tier (512 MB RAM)**: **tidak mencukupi** dan berisiko tinggi mengalami *out-of-memory* (OOM) saat startup karena kebutuhan RAM idle saja sudah mencapai 603,0 MB.
-2. **Hugging Face Spaces Free CPU Basic (2 vCPU, 16 GB RAM, Docker SDK)**: **sangat direkomendasikan** sebagai alternatif hosting gratis utama karena menyediakan RAM yang jauh di atas kebutuhan DistilBERT dan mendukung berkas `Dockerfile` yang sudah tersedia di repositori ini.
-3. **Alternatif lain**:
-   - **Railway / Fly.io** dengan paket berbayar atau alokasi RAM minimal 2 GB jika ingin tetap menjalankan kedua model di satu kontainer.
-   - **Mode ringan (khusus 512 MB RAM)**: menjalankan hanya model `BiLSTM_Tuned` tanpa memuat DistilBERT lokal, atau memindahkan inferensi DistilBERT ke Hugging Face Inference API.
-
-### Ringkasan Langkah Deploy ke Hugging Face Spaces (Docker)
-1. Unggah bobot `models/distilbert_best` ke sebuah repositori model di Hugging Face Hub (misalnya `username-kamu/steam-review-distilbert`).
-2. Buat Space baru dengan SDK **Docker** dan perangkat keras **CPU Basic (16 GB RAM, gratis)**.
-3. Unggah kode repositori (termasuk `Dockerfile`, `requirements.txt`, `app/`, serta berkas indeks kecil di `models/`).
-4. Tambahkan secret atau variabel lingkungan `DISTILBERT_MODEL_ID` berisi `username-kamu/steam-review-distilbert`.
-5. Pastikan `models/lstm_best.pt` tersedia di dalam Space atau diunduh saat build, lalu tunggu proses build selesai.
+### Ringkasan Langkah Deploy Docker (Jika Menggunakan Akun PRO / VPS / Railway)
+1. Bobot `distilbert_best` sudah tersedia di https://huggingface.co/theworldisugly/steam-review-distilbert.
+2. Siapkan kontainer menggunakan berkas `Dockerfile` dan `requirements.txt` di repositori ini.
+3. Pastikan berkas `models/lstm_best.pt` tersedia di dalam folder `models/` pada server.
+4. Atur variabel lingkungan `DISTILBERT_MODEL_ID=theworldisugly/steam-review-distilbert`.
+5. Jalankan kontainer pada port `7860` (atau sesuai variabel `PORT`).
