@@ -391,24 +391,49 @@ class SentimentModelService:
         sample_matrix = self.recommender["sample_matrix"]
 
         q_vec = vec.transform([cleaned_query])
-        if q_vec.nnz == 0:
+        if q_vec.nnz > 0:
+            game_sims = cosine_similarity(q_vec, game_matrix).ravel()
+            sample_sims = cosine_similarity(q_vec, sample_matrix).ravel()
+        else:
+            game_sims = np.zeros(len(games), dtype=np.float32)
+            sample_sims = np.zeros(len(sample_texts), dtype=np.float32)
+
+        ignore_title_tokens = {"the", "of", "and", "for", "with", "in", "on", "to", "a", "an", "game", "games"}
+        q_tokens = [tok for tok in cleaned_query.split() if len(tok) >= 2 and tok not in ignore_title_tokens]
+        q_token_set = set(q_tokens)
+        q_phrase = " ".join(cleaned_query.split())
+
+        title_bonuses = np.zeros(len(games), dtype=np.float32)
+        for i, info in enumerate(games):
+            norm_title = " ".join(clean_for_lstm(clean_for_transformer(info["app_name"])).split())
+            if not norm_title:
+                continue
+            if len(q_phrase) >= 3 and re.search(rf"\b{re.escape(q_phrase)}\b", norm_title):
+                title_bonuses[i] = 0.45
+            elif q_token_set and len(q_tokens) <= 4:
+                t_tokens = {tok for tok in norm_title.split() if len(tok) >= 2 and tok not in ignore_title_tokens}
+                if t_tokens:
+                    overlap = len(q_token_set & t_tokens) / len(q_token_set)
+                    if overlap >= 0.5:
+                        title_bonuses[i] = 0.22 * overlap
+
+        combined_scores = game_sims + title_bonuses
+
+        if float(combined_scores.max()) <= 0.0:
             return {
                 "query": query,
                 "total_indexed_games": len(games),
                 "matched": False,
-                "message": "Kata kunci belum cocok dengan kosakata ulasan. Coba gunakan kata kunci bahasa Inggris lain.",
+                "message": "Kata kunci belum cocok dengan judul maupun kosakata ulasan. Coba gunakan kata kunci bahasa Inggris lain.",
                 "recommendations": [],
             }
 
-        game_sims = cosine_similarity(q_vec, game_matrix).ravel()
-        sample_sims = cosine_similarity(q_vec, sample_matrix).ravel()
-
         limit = max(1, min(int(top_k), 12, len(games)))
-        ranked_indices = np.argsort(game_sims)[::-1][:limit]
+        ranked_indices = np.argsort(combined_scores)[::-1][:limit]
 
         results = []
         for idx in ranked_indices:
-            score = float(game_sims[idx])
+            score = float(combined_scores[idx])
             if score <= 0.0:
                 continue
             info = games[int(idx)]
