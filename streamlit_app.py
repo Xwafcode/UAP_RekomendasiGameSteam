@@ -99,25 +99,34 @@ def inject_styles():
             color: #ffffff;
         }
 
-        .stTabs [data-baseweb="tab-list"] {
-            gap: 0.4rem;
-            border-bottom: 1px solid rgba(102, 192, 244, 0.18);
+        .steam-nav-wrap {
             margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(102, 192, 244, 0.18);
+            padding-bottom: 0.35rem;
         }
 
-        .stTabs [data-baseweb="tab"] {
+        .steam-nav-wrap .stButton button {
             background: transparent !important;
             color: #dcdedf !important;
+            border: none !important;
+            border-bottom: 3px solid transparent !important;
+            border-radius: 0 !important;
             font-weight: 500 !important;
             font-size: 0.92rem !important;
             letter-spacing: 0.05em !important;
-            padding: 0.65rem 0.95rem !important;
-            border: none !important;
+            padding: 0.45rem 0.6rem !important;
+            box-shadow: none !important;
         }
 
-        .stTabs [aria-selected="true"] {
+        .steam-nav-wrap .stButton button:hover {
+            color: #ffffff !important;
+        }
+
+        .steam-nav-wrap .stButton button[kind="primary"] {
+            background: transparent !important;
             color: #1a9fff !important;
             border-bottom: 3px solid #1a9fff !important;
+            font-weight: 600 !important;
         }
 
         h1.steam-h1 {
@@ -970,11 +979,28 @@ def main():
         unsafe_allow_html=True,
     )
 
-    tab_pred, tab_rec, tab_game, tab_stats = st.tabs(
-        ["PREDIKSI ULASAN", "REKOMENDASI GAME", "MINI GAME", "STATISTIK GAME"]
-    )
+    if "active_tab" not in st.session_state:
+        st.session_state["active_tab"] = "PREDIKSI ULASAN"
 
-    with tab_pred:
+    nav_items = [
+        "PREDIKSI ULASAN",
+        "REKOMENDASI GAME",
+        "MINI GAME",
+        "STATISTIK GAME",
+    ]
+    st.markdown('<div class="steam-nav-wrap">', unsafe_allow_html=True)
+    nav_cols = st.columns([1.2, 1.35, 0.95, 1.15, 2.35])
+    for col, label in zip(nav_cols[:4], nav_items):
+        with col:
+            btn_type = "primary" if st.session_state["active_tab"] == label else "secondary"
+            if st.button(label, key=f"nav_{label}", type=btn_type, use_container_width=True):
+                st.session_state["active_tab"] = label
+                st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    active_tab = st.session_state["active_tab"]
+
+    if active_tab == "PREDIKSI ULASAN":
         st.markdown('<h1 class="steam-h1">Analisis Sentimen Ulasan Steam</h1>', unsafe_allow_html=True)
         with st.form("predict_form"):
             review_text = st.text_area(
@@ -1011,7 +1037,7 @@ def main():
                     render_model_card(pred["distilbert"], "DistilBERT")
                 render_lime_panel(pred["cleaned_text"], pred["lime"])
 
-    with tab_rec:
+    elif active_tab == "REKOMENDASI GAME":
         st.markdown('<h1 class="steam-h1">Rekomendasi Game Berdasarkan Ulasan</h1>', unsafe_allow_html=True)
         if "rec_query" not in st.session_state:
             st.session_state["rec_query"] = ""
@@ -1068,7 +1094,7 @@ def main():
                     with cols[j]:
                         render_game_tile(game, f"#{i + j + 1}", show_snippet=False)
 
-    with tab_game:
+    elif active_tab == "MINI GAME":
         st.markdown('<h1 class="steam-h1">Semantris Blocks: Edisi Ulasan Steam</h1>', unsafe_allow_html=True)
         if service.blocks_data is None:
             st.warning(service.blocks_error or "Model Semantris Blocks belum tersedia.")
@@ -1191,7 +1217,7 @@ def main():
                     unsafe_allow_html=True,
                 )
 
-    with tab_stats:
+    elif active_tab == "STATISTIK GAME":
         st.markdown('<h1 class="steam-h1">Statistik Sentimen dan Filter Ulasan per Game</h1>', unsafe_allow_html=True)
         if service.game_stats is None:
             st.warning(service.game_stats_error or "Data statistik per game belum tersedia.")
