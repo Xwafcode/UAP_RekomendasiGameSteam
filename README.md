@@ -188,7 +188,7 @@ Grafik evaluasi yang tersimpan di folder `outputs/figures/`:
 
 - **Repositori GitHub**: https://github.com/Xwafcode/UAP_RekomendasiGameSteam
 - **Model DistilBERT (Hugging Face Hub)**: https://huggingface.co/theworldisugly/steam-review-distilbert
-- **Status demo publik**: belum aktif di hosting gratis permanen (saat ini berjalan lokal di `http://127.0.0.1:5000`).
+- **Demo**: https://retrieve-breaks-cognitive-basketball.trycloudflare.com/ (berjalan melalui Google Colab dan Cloudflare Tunnel selama sesi Colab aktif)
 
 ### Hasil Uji Deployment Gratis dan Analisis Kebutuhan RAM
 1. **Pengukuran memori lokal (Flask + seluruh model dimuat)**:
