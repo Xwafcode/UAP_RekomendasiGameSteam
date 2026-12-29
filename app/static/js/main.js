@@ -4,7 +4,6 @@ const charCount = document.getElementById("charCount");
 const submitBtn = document.getElementById("submitBtn");
 const errorBanner = document.getElementById("errorBanner");
 const resultsSection = document.getElementById("resultsSection");
-const limeModelSelect = document.getElementById("limeModelSelect");
 
 const lstmTitle = document.getElementById("lstmTitle");
 const lstmBody = document.getElementById("lstmBody");
@@ -104,19 +103,8 @@ function formatPercent(val) {
 
 async function fetchHealth() {
   try {
-    const res = await fetch("/api/health");
-    const data = await res.json();
-    const db = data.models && data.models.distilbert;
-    const dbOption = limeModelSelect.querySelector('option[value="distilbert"]');
-
-    if (dbOption) {
-      dbOption.disabled = !(db && db.loaded);
-    }
-    if (!(db && db.loaded)) {
-      limeModelSelect.value = "lstm";
-    }
+    await fetch("/api/health");
   } catch (err) {
-    limeModelSelect.value = "lstm";
   }
 }
 
@@ -414,7 +402,7 @@ form.addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         review,
-        lime_model: limeModelSelect.value,
+        lime_model: "lstm",
       }),
     });
 

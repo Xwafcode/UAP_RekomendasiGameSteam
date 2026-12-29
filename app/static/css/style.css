@@ -237,18 +237,10 @@ select:focus {
 .controls-bar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 1rem;
   margin-top: 0.95rem;
-}
-
-.lime-selector {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.88rem;
-  color: var(--steam-muted);
 }
 
 select {
